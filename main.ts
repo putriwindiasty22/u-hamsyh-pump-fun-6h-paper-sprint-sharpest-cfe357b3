@@ -179,7 +179,7 @@ await runBot({
         const s = stats.get(mint);
         if (!s || slot - s.lastTradeSlot > 3) continue;
         const w = windowFlow(s, slot, WINDOW);
-        if (w.net < 3 || w.buys < 8 || w.buyers < 8) continue;
+        if (w.net < 4 || w.buys < 10 || w.buyers < 10) continue;
         const newer = windowFlow(s, slot, WINDOW / 2).net;
         if (newer <= w.net - newer) continue;
         // Revision: never chase a burst whose last 10 slots already show
@@ -187,7 +187,7 @@ await runBot({
         if (windowFlow(s, slot, 10).net < 0) continue;
         const now = priceOf(c);
         const old = s.prices.find((p) => p.slot > slot - WINDOW);
-        if (!old || old.price <= 0 || now / old.price < 1.3) continue;
+        if (!old || old.price <= 0 || now / old.price < 1.4) continue;
         const hi = Math.max(...s.prices.map((p) => p.price));
         if (now < hi * 0.95) continue;
         candidates.push({ mint, score: w.net * Math.min(2, now / old.price) });
