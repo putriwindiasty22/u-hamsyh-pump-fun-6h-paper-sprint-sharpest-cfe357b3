@@ -111,8 +111,10 @@ await runBot({
       let m = meta.get(mint);
       if (!m) { m = { entrySlot: slot, peakPnl: 0, probe: probePending.has(mint), adds: 0 }; meta.set(mint, m); }
       const tokens = Number(pos.token_amount);
+      if (!(tokens > 0)) continue; // nothing to sell; avoid NaN PnL on empty positions
       const cost = Number(pos.cost_lamports) / SOL;
-      const grossOut = (Number(c.virtual_quote_reserves) / SOL) * (tokens / (Number(c.virtual_token_reserves) + tokens));
+      const denom = Number(c.virtual_token_reserves) + tokens;
+      const grossOut = denom > 0 ? (Number(c.virtual_quote_reserves) / SOL) * (tokens / denom) : 0;
       const pnl = cost > 0 ? (grossOut * FEE_KEEP) / cost - 1 : 0;
       if (pnl > m.peakPnl) m.peakPnl = pnl;
       const realSol = Number(c.real_quote_reserves) / SOL;

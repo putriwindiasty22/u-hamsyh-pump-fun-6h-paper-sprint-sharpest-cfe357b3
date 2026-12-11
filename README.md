@@ -17,9 +17,11 @@ Most pump.fun curves fade; the ones that pay do it in a burst of broad
 buying shortly after launch. SharpBurst waits for that burst to be
 visible in the tape — at least 3 SOL of net inflow over 60 slots from at
 least 8 buys by at least 8 distinct buyers, price up at least 30% over
-the window, within 5% of its window high, and still accelerating — then
-buys 0.06 SOL and pyramids up to 0.30 SOL per coin only while the burst
-continues.
+the window, within 5% of its window high, still accelerating, and with
+no net selling in the last 10 slots — then buys a small 0.03 SOL first
+stake (dev grading showed fees dominate at larger size) and pyramids
+with up to two 0.04 SOL adds, capped at 0.12 SOL per coin, only while
+the burst continues and the position is already up more than 15%.
 
 Exits are mechanical: a −12% hard stop, a trailing stop once up 12%
 (16-point give-back), a sell-flow exit when net flow over 40 slots drops
