@@ -37,9 +37,9 @@ let firstSlot = -1;
 
 const WINDOW = 60;          // slots of flow/price history for entry signals
 const MIN_AGE = 200;        // slots since creation before entering
-const FIRST_STAKE = 0.06;   // SOL
-const ADD_STAKE = 0.09;     // SOL per pyramid add
-const MAX_COST = 0.30;      // SOL per coin
+const FIRST_STAKE = 0.03;   // SOL — small: dev grading showed fees dominate at larger size
+const ADD_STAKE = 0.04;     // SOL per pyramid add
+const MAX_COST = 0.12;      // SOL per coin
 const STOP = -0.12;
 const TRAIL_ARM = 0.12;
 const TRAIL_GAP = 0.16;
@@ -179,7 +179,7 @@ await runBot({
         const s = stats.get(mint);
         if (!s || slot - s.lastTradeSlot > 3) continue;
         const w = windowFlow(s, slot, WINDOW);
-        if (w.net < 4 || w.buys < 10 || w.buyers < 10) continue;
+        if (w.net < 3 || w.buys < 8 || w.buyers < 8) continue;
         const newer = windowFlow(s, slot, WINDOW / 2).net;
         if (newer <= w.net - newer) continue;
         // Revision: never chase a burst whose last 10 slots already show
@@ -187,7 +187,7 @@ await runBot({
         if (windowFlow(s, slot, 10).net < 0) continue;
         const now = priceOf(c);
         const old = s.prices.find((p) => p.slot > slot - WINDOW);
-        if (!old || old.price <= 0 || now / old.price < 1.4) continue;
+        if (!old || old.price <= 0 || now / old.price < 1.3) continue;
         const hi = Math.max(...s.prices.map((p) => p.price));
         if (now < hi * 0.95) continue;
         candidates.push({ mint, score: w.net * Math.min(2, now / old.price) });
@@ -198,7 +198,7 @@ await runBot({
         if (state.committedPositionCount() + orders.filter((o) => o.side === 'buy').length >= state.hello.caps.max_open_positions) break;
         const cap = Number(state.maxBuyLamports(cand.mint)) / SOL;
         const size = Math.min(FIRST_STAKE, cap);
-        if (size < 0.03) continue;
+        if (size < 0.015) continue;
         if (Number(state.freeCashLamports()) / SOL < size + 0.5) break;
         orders.push({ side: 'buy', mint: cand.mint, quote_lamports: BigInt(Math.floor(size * SOL)), max_slippage_bps: 800 });
         meta.set(cand.mint, { entrySlot: slot, peakPnl: 0, probe: false, adds: 0 });
